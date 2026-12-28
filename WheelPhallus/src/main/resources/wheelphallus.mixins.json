@@ -1,0 +1,7 @@
+{
+  "required": true,
+  "package": "dev.kaif.wheelphallus.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": ["PlayerEntityRendererMixin"],
+  "injectors": { "defaultRequire": 1 }
+}
