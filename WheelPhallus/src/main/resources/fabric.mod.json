@@ -5,8 +5,9 @@
   "name": "WheelPhallus",
   "description": "A local-only silly wheeled ride model toggled with Right Shift.",
   "environment": "client",
-  "entrypoints": { "client": ["dev.kaif.wheelphallus.WheelPhallusClient"] },
-  "mixins": ["wheelphallus.mixins.json"],
+  "entrypoints": {
+    "client": ["dev.kaif.wheelphallus.WheelPhallusClient"]
+  },
   "depends": {
     "fabricloader": ">=0.16.0",
     "minecraft": "~1.21.4",
