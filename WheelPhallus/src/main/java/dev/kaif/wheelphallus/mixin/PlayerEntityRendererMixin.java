@@ -44,6 +44,7 @@ public abstract class PlayerEntityRendererMixin {
         if (!WheelPhallusClient.isEnabled() || player != net.minecraft.client.MinecraftClient.getInstance().player) return;
         matrices.push();
         matrices.translate(0.0, 0.15, 0.0);
+        matrices.scale(0.0625F, 0.0625F, 0.0625F);
         WHEEL_RIDE.render(matrices, vertexConsumers.getBuffer(RenderLayer.getEntityCutoutNoCull(TEXTURE)), light,  OverlayTexture.DEFAULT_UV);
         matrices.pop();
     }
