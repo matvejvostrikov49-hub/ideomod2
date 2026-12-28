@@ -22,8 +22,10 @@ import org.lwjgl.glfw.GLFW;
 
 public final class WheelPhallusClient implements ClientModInitializer {
     private static boolean enabled;
-    private static final Identifier TEXTURE = Identifier.ofVanilla("textures/block/oak_planks.png");
+    private static final Identifier WOOD_TEXTURE = Identifier.ofVanilla("textures/block/oak_planks.png");
+    private static final Identifier RED_TEXTURE = Identifier.ofVanilla("textures/block/redstone_block.png");
     private static final ModelPart RIDE = createRide();
+    private static final ModelPart RED_END = createRedEnd();
 
     public static boolean isEnabled() {
         return enabled;
@@ -32,20 +34,26 @@ public final class WheelPhallusClient implements ClientModInitializer {
     private static ModelPart createRide() {
         ModelData data = new ModelData();
         ModelPartData root = data.getRoot();
+
+        // Main body: 64 model units = exactly four Minecraft blocks long.
         root.addChild("body", ModelPartBuilder.create().uv(0, 0)
-                .cuboid(-3.5F, -2.0F, -11.0F, 7.0F, 5.0F, 22.0F), ModelTransform.NONE);
-        root.addChild("front", ModelPartBuilder.create().uv(0, 0)
-                .cuboid(-4.0F, -3.0F, -15.0F, 8.0F, 7.0F, 5.0F), ModelTransform.NONE);
-        root.addChild("rear", ModelPartBuilder.create().uv(0, 0)
-                .cuboid(-3.0F, -1.0F, 10.0F, 6.0F, 4.0F, 4.0F), ModelTransform.NONE);
-        root.addChild("leftWheelFront", ModelPartBuilder.create().uv(0, 0)
-                .cuboid(-9.0F, 1.0F, -8.0F, 3.0F, 6.0F, 6.0F), ModelTransform.NONE);
-        root.addChild("rightWheelFront", ModelPartBuilder.create().uv(0, 0)
-                .cuboid(6.0F, 1.0F, -8.0F, 3.0F, 6.0F, 6.0F), ModelTransform.NONE);
-        root.addChild("leftWheelRear", ModelPartBuilder.create().uv(0, 0)
-                .cuboid(-9.0F, 1.0F, 5.0F, 3.0F, 6.0F, 6.0F), ModelTransform.NONE);
-        root.addChild("rightWheelRear", ModelPartBuilder.create().uv(0, 0)
-                .cuboid(6.0F, 1.0F, 5.0F, 3.0F, 6.0F, 6.0F), ModelTransform.NONE);
+                .cuboid(-8.0F, -8.0F, -32.0F, 16.0F, 16.0F, 64.0F), ModelTransform.NONE);
+
+        // One full block on each side at the far end.
+        root.addChild("leftSideBlock", ModelPartBuilder.create().uv(0, 0)
+                .cuboid(-24.0F, -8.0F, 16.0F, 16.0F, 16.0F, 16.0F), ModelTransform.NONE);
+        root.addChild("rightSideBlock", ModelPartBuilder.create().uv(0, 0)
+                .cuboid(8.0F, -8.0F, 16.0F, 16.0F, 16.0F, 16.0F), ModelTransform.NONE);
+
+        return TexturedModelData.of(data, 64, 64).createModel();
+    }
+
+    private static ModelPart createRedEnd() {
+        ModelData data = new ModelData();
+        ModelPartData root = data.getRoot();
+        // Red cap on the final half-block of the four-block body.
+        root.addChild("redEnd", ModelPartBuilder.create().uv(0, 0)
+                .cuboid(-8.0F, -8.0F, 24.0F, 16.0F, 16.0F, 8.0F), ModelTransform.NONE);
         return TexturedModelData.of(data, 64, 64).createModel();
     }
 
@@ -61,7 +69,6 @@ public final class WheelPhallusClient implements ClientModInitializer {
             }
         });
 
-        // Use Fabric's supported world-render event instead of injecting into the player renderer.
         WorldRenderEvents.AFTER_ENTITIES.register(context -> {
             MinecraftClient client = MinecraftClient.getInstance();
             if (!enabled || client.player == null || context.matrixStack() == null || context.consumers() == null) {
@@ -81,12 +88,13 @@ public final class WheelPhallusClient implements ClientModInitializer {
             matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-player.getYaw()));
             matrices.scale(0.0625F, 0.0625F, 0.0625F);
 
-            RIDE.render(
-                    matrices,
-                    context.consumers().getBuffer(RenderLayer.getEntityCutoutNoCull(TEXTURE)),
-                    0x00F000F0,
-                    OverlayTexture.DEFAULT_UV
-            );
+            RIDE.render(matrices,
+                    context.consumers().getBuffer(RenderLayer.getEntityCutoutNoCull(WOOD_TEXTURE)),
+                    0x00F000F0, OverlayTexture.DEFAULT_UV);
+            RED_END.render(matrices,
+                    context.consumers().getBuffer(RenderLayer.getEntityCutoutNoCull(RED_TEXTURE)),
+                    0x00F000F0, OverlayTexture.DEFAULT_UV);
+
             matrices.pop();
         });
     }
